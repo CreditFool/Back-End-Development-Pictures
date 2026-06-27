@@ -35,7 +35,7 @@ def count():
 ######################################################################
 @app.route("/picture", methods=["GET"])
 def get_pictures():
-    pass
+    return data, 200
 
 ######################################################################
 # GET A PICTURE
@@ -44,7 +44,11 @@ def get_pictures():
 
 @app.route("/picture/<int:id>", methods=["GET"])
 def get_picture_by_id(id):
-    pass
+    picture = next((item for item in data if item["id"] == id), None)
+    if picture:
+        return picture, 200
+    else:
+        return {"message": f"picture with id {id} not found"}, 404
 
 
 ######################################################################
@@ -52,7 +56,13 @@ def get_picture_by_id(id):
 ######################################################################
 @app.route("/picture", methods=["POST"])
 def create_picture():
-    pass
+    data_json = request.get_json()
+    picture = next((item for item in data if item["id"] == data_json["id"]), None)
+    if picture:
+        return {"Message": f"picture with id {data_json['id']} already present"}, 302
+    else:
+        data.append(data_json)
+        return data_json, 201
 
 ######################################################################
 # UPDATE A PICTURE
@@ -61,11 +71,22 @@ def create_picture():
 
 @app.route("/picture/<int:id>", methods=["PUT"])
 def update_picture(id):
-    pass
+    picture = next((item for item in data if item["id"] == id), None)
+    if picture:
+        data_json = request.get_json()
+        picture.update(data_json)
+        return picture, 200
+    else:
+        return {"message": f"picture with id {id} not found"}, 404
 
 ######################################################################
 # DELETE A PICTURE
 ######################################################################
 @app.route("/picture/<int:id>", methods=["DELETE"])
 def delete_picture(id):
-    pass
+    picture = next((item for item in data if item["id"] == id), None)
+    if picture:
+        data.remove(picture)
+        return "", 204
+    else:
+        return {"message": f"picture with id {id} not found"}, 404
